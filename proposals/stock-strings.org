@@ -83,4 +83,4 @@ translations & distribution somehow in rust-core.
 
 ** Discussion
 
-Either on https://github.com/deltachat/deltachat-core-rust/issues/629
+Discussion on issue [[https://github.com/deltachat/deltachat-core-rust/issues/629][#629]].
