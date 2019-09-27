@@ -80,3 +80,13 @@ translations & distribution somehow in rust-core.
 - Languages might not be in sync with client translations
 - Distributing rust-core is more complicated
   - Other files involved
+
+** Discussion
+
+Either on https://github.com/deltachat/deltachat-core-rust/issues/629
+or edit this file adding comments using =#+BEGIN_COMMENT
+... #+END_COMMENT= blocks, e.g.:
+
+#+BEGIN_COMMENT
+I'm really just trying out how much org-mode github understands.
+#+END_COMMENT
