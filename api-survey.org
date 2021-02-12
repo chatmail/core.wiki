@@ -14,6 +14,8 @@ Questions:
 
 *** In-Memory Only
 
+- These are infallible.
+
 #+begin_src rust
   ChatId::new(id: u32);
   // -> Self
@@ -25,6 +27,8 @@ Questions:
 
 *** Read from DB by ID, error if not there
 
+- ~Err~ are failures that could not be handled.
+
 #+begin_src rust
   Contact::load_from_db(context: &Context, contact_id: u32);
   // -> Result<Self>
@@ -34,30 +38,62 @@ Questions:
   // -> Result<Message>
 #+end_src
 
-*** Other
+*** Upsert
 
-#+BEGIN_SRC rust
-  Contact::add_or_lookup(context: &Context, name: &str, addr: &str);
+- These *update* an existing entry if there is one, otherwise insert a
+  new entry.
+- ~Err~ are failures that could not be handled.
+
+#+begin_src rust
+  // Value of origin decides what's overwritten
+  // Signals if something was modified.
+  Contact::add_or_lookup(context: &Context, name: &str, addr: &str, origin: Origin);
   //-> Result<(u32, Modifier)>
-  Contact::lookup_id_by_addr(context: &Context, addr: &str, min_origin: Origin);
-  // -> Result<Option<u32>>
+
+  // Wrapper around Contact::add_or_lookup()
+  // Assumes it was an explicit user action and does some more stuff like unblock.
   Contact::create(context: &Context, name: &str, addr: &str);
   // -> Result<u32>
+#+end_src
+
+*** Lookups or Searches
+
+- Searches existing entries.
+- ~Err~ are failures that could not be handled.
+- ~Option/None~ for not found (or empty list).
+
+#+begin_src rust
+  Contact::lookup_id_by_addr(context: &Context, addr: &str, min_origin: Origin);
+  // -> Result<Option<u32>>
   Contact::get_all(context: &Context, listflags: u32, query: &str);
   // -> Result<Vec<u32>>
+
+  // Whoops, guess we swallow errors.
   Contact::get_all_blocked(context: &Context);
   // -> Vec<u32>
 
+  // Whoops, we can't represent not found due to lack of None
+  chat::lookup_by_contact_id(context: &Context, contact_id: u32);
+  // -> Result<(ChatId, Blocked)>
+#+end_src
+
+*** Other
+
+- These all do multiple things and are meant to be triggered by user actions
+
+#+BEGIN_SRC rust
+  // Will also unblock etc.  Similar to Contact::create seems to imply user action
   chat::create_by_contact_id(context: &Context, contact_id: u32);
   // -> Result<ChatId>
+
+  // Will also unblock etc.  Also explicit user action
   chat::create_by_msg_id(context: &Context, msg_id: MsgId);
   // -> Result<ChatId>
+
   chat::create_group_chat(context: &Context, protect: ProtectionStatus, chat_name: &str);
   // -> Result<ChatId>
   chat::create_or_lookup_by_contact_id(context: &Context, contact_id: u32, create_blocked: Blocked);
   //-> Result<(ChatId, Blocked)>
-  chat::lookup_by_contact_id(context: &Context, contact_id: u32);
-  // -> Result<(ChatId, Blocked)>
 
   BlobObject::create(context: &Context, suggested_name: &str, data: &[u8]);
   // -> Result<Self>
