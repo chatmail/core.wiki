@@ -28,19 +28,19 @@ Questions:
 
   ChatId::new(id: u32);
   // -> Self
-
-  Chat::load_from_db(context: &Context, chat_id: ChatId);
-  // -> Result<Self>
+  chat::create_or_lookup_by_contact_id(context: &Context, contact_id: u32, create_blocked: Blocked);
+  //-> Result<(ChatId, Blocked)>
+  chat::lookup_by_contact_id(context: &Context, contact_id: u32);
+  // -> Result<(ChatId, Blocked)>
   chat::create_by_contact_id(context: &Context, contact_id: u32);
   // -> Result<ChatId>
   chat::create_by_msg_id(context: &Context, msg_id: MsgId);
   // -> Result<ChatId>
   chat::create_group_chat(context: &Context, protect: ProtectionStatus, chat_name: &str);
   // -> Result<ChatId>
-  chat::create_or_lookup_by_contact_id(context: &Context, contact_id: u32, create_blocked: Blocked);
-  //-> Result<(ChatId, Blocked)>
-  chat::lookup_by_contact_id(context: &Context, contact_id: u32);
-  // -> Result<(ChatId, Blocked)>
+
+  Chat::load_from_db(context: &Context, chat_id: ChatId);
+  // -> Result<Self>
 
   MsgId::new(id: u32);  // Also MsgId::new_unset()
   // -> Self
